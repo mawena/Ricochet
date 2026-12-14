@@ -44,6 +44,10 @@ Règle : cocher une tâche **dès** qu'elle est terminée.
 - [x] `ricochet-depot` en paquet de transition (`Depends: mawena-depot`, `rm_conffile` de l'ancienne source)
 - [x] README, site et commande d'installation de l'interface vers https://apt.mawena.cloud
 
+## Mise en ligne (0.8.0)
+- [x] Les 20 points de mise en ligne pour une appli privée : noindex, en-têtes, fichiers cachés, pages d'erreur
+- [x] Sauvegarde nocturne vers la Storage Box, restauration essayée
+
 ## Phase 4 bis : tunnels (pour le calcul réparti de CCS) → release 0.3.0
 
 Demande de Charles du 17/11/2026 : CCS doit pouvoir se servir de la puissance de toutes les
