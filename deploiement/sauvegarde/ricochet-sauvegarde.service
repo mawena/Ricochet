@@ -1,0 +1,13 @@
+[Unit]
+Description=Sauvegarde de la base de Ricochet vers la Storage Box
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ricochet-sauvegarde
+Nice=10
+IOSchedulingClass=idle
+PrivateTmp=true
+ProtectHome=read-only
+NoNewPrivileges=true
