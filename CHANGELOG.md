@@ -6,6 +6,11 @@ Toutes les évolutions notables de Ricochet. Format inspiré de
 
 ## [Non publié]
 
+## [0.8.0] — 2026-12-14
+
+### Mise en ligne
+Mise en ligne : noindex et robots.txt, en-têtes de sécurité complets, fichiers cachés fermés, pages d'erreur Graphite, sauvegarde nocturne de la base vers la Storage Box (30 jours). Aucun changement du code du relais.
+
 ## [0.7.0] - 2026-11-22
 
 ### Ajouté
