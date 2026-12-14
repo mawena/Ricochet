@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Sauvegarde quotidienne de la base de Ricochet vers la Storage Box (rclone), rétention 30 jours.
+# Copie cohérente à chaud (sqlite3 .backup), contrôle d'intégrité, compression, envoi, ménage.
+# Lancé par ricochet-sauvegarde.timer (root). Variables : BASE, RCLONE_CONF, DISTANT, GARDER_JOURS.
+# Restaurer : arrêter le service, « gunzip -c ricochet-AAAAMMJJ-HHMMSS.sqlite.gz > <base> », remettre le
+# propriétaire d'origine, supprimer les fichiers -wal et -shm, redémarrer le service.
+set -euo pipefail
+
+BASE="${BASE:-/var/lib/ricochet/ricochet.db}"
+RCLONE_CONF="${RCLONE_CONF:-/etc/canape/rclone.conf}"
+DISTANT="${DISTANT:-storagebox:ricochet/sauvegardes}"
+GARDER_JOURS="${GARDER_JOURS:-30}"
+
+[ -f "$BASE" ] || { echo "Base introuvable : $BASE" >&2; exit 1; }
+travail="$(mktemp -d)"
+trap 'rm -rf "$travail"' EXIT
+nom="ricochet-$(date -u +%Y%m%d-%H%M%S).sqlite"
+
+sqlite3 "$BASE" ".timeout 10000" ".backup '$travail/$nom'"
+verdict="$(sqlite3 "$travail/$nom" 'PRAGMA integrity_check;')"
+[ "$verdict" = ok ] || { echo "Copie corrompue : $verdict" >&2; exit 1; }
+gzip -9 "$travail/$nom"
+
+rclone --config "$RCLONE_CONF" copyto "$travail/$nom.gz" "$DISTANT/$nom.gz"
+rclone --config "$RCLONE_CONF" delete --min-age "${GARDER_JOURS}d" --include 'ricochet-*.sqlite.gz' "$DISTANT"
+echo "Sauvegarde envoyée : $DISTANT/$nom.gz ($(du -h "$travail/$nom.gz" | cut -f1))"
