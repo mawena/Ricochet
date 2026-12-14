@@ -402,6 +402,17 @@ Les journaux suivent `RUST_LOG` (défaut `info`).
 
 Tests : `cargo test`.
 
+## Mise en ligne
+
+Application privée : `robots.txt` en `Disallow: /`, en-tête `X-Robots-Tag: noindex`, en-têtes de
+sécurité (HSTS, nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy), fichiers cachés
+(`/.env`, `/.git`) en 404 et pages d'erreur 404/50x (charte Graphite). Configuration nginx :
+`deploiement/` (dossier `erreurs/` à copier dans `/var/www/erreurs/`).
+
+Sauvegarde : `deploiement/sauvegarde/` (script, service et timer systemd) envoie chaque nuit une copie
+cohérente de la base vers la Storage Box (`storagebox:ricochet/sauvegardes`), 30 jours gardés,
+contrôle d'intégrité avant l'envoi.
+
 ## Licence
 
 [MIT](LICENSE).
